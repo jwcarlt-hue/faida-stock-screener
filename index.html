@@ -1,0 +1,612 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FAIDA Stock Screener - AI Disruption Risk for Fintech Stocks</title>
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: #0a0e14;
+            color: #e6edf3;
+            line-height: 1.6;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        header {
+            background: #131921;
+            border: 2px solid #1e2a35;
+            padding: 30px;
+            margin-bottom: 30px;
+        }
+        
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+        
+        h1 {
+            font-size: 32px;
+            font-weight: 700;
+            letter-spacing: -1px;
+        }
+        
+        .subtitle {
+            font-size: 14px;
+            color: #8b949e;
+            margin-top: 8px;
+        }
+        
+        .cta-button {
+            background: linear-gradient(135deg, #ff3b30 0%, #ff9500 100%);
+            color: white;
+            padding: 12px 24px;
+            border: none;
+            border-radius: 6px;
+            font-weight: 600;
+            font-size: 14px;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-block;
+            transition: transform 0.2s;
+        }
+        
+        .cta-button:hover {
+            transform: translateY(-2px);
+        }
+        
+        .stats-bar {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 20px;
+            margin: 20px 0;
+            padding: 20px;
+            background: #0a0e14;
+            border-radius: 8px;
+        }
+        
+        .stat {
+            text-align: center;
+        }
+        
+        .stat-label {
+            font-size: 11px;
+            color: #4d5761;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 4px;
+        }
+        
+        .stat-value {
+            font-size: 24px;
+            font-weight: 700;
+        }
+        
+        .filters {
+            background: #131921;
+            border: 1px solid #1e2a35;
+            padding: 20px;
+            margin-bottom: 20px;
+            border-radius: 8px;
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+        
+        .filter-group {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+        }
+        
+        .filter-group label {
+            font-size: 12px;
+            color: #8b949e;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        
+        select, input {
+            background: #0a0e14;
+            border: 1px solid #1e2a35;
+            color: #e6edf3;
+            padding: 8px 12px;
+            border-radius: 4px;
+            font-family: 'Inter', sans-serif;
+            font-size: 13px;
+        }
+        
+        select:focus, input:focus {
+            outline: none;
+            border-color: #ff9500;
+        }
+        
+        .table-container {
+            background: #131921;
+            border: 1px solid #1e2a35;
+            border-radius: 8px;
+            overflow-x: auto;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        
+        thead {
+            background: #0a0e14;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+        
+        th {
+            padding: 15px;
+            text-align: left;
+            font-size: 11px;
+            color: #8b949e;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-weight: 600;
+            border-bottom: 2px solid #1e2a35;
+            cursor: pointer;
+            user-select: none;
+        }
+        
+        th:hover {
+            color: #ff9500;
+        }
+        
+        th.sortable::after {
+            content: ' ⇅';
+            opacity: 0.3;
+        }
+        
+        th.sorted-asc::after {
+            content: ' ↑';
+            opacity: 1;
+            color: #ff9500;
+        }
+        
+        th.sorted-desc::after {
+            content: ' ↓';
+            opacity: 1;
+            color: #ff9500;
+        }
+        
+        td {
+            padding: 15px;
+            border-bottom: 1px solid #1e2a35;
+            font-size: 13px;
+        }
+        
+        tbody tr {
+            transition: background 0.2s;
+        }
+        
+        tbody tr:hover {
+            background: rgba(255, 149, 0, 0.05);
+        }
+        
+        .ticker {
+            font-family: 'IBM Plex Mono', monospace;
+            font-weight: 600;
+            font-size: 14px;
+        }
+        
+        .company-name {
+            font-weight: 600;
+            color: #e6edf3;
+        }
+        
+        .risk-score {
+            font-family: 'IBM Plex Mono', monospace;
+            font-weight: 700;
+            font-size: 16px;
+        }
+        
+        .rating {
+            display: inline-block;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 11px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        
+        .rating-strong-buy {
+            background: rgba(52, 199, 89, 0.2);
+            color: #34c759;
+            border: 1px solid #34c759;
+        }
+        
+        .rating-buy {
+            background: rgba(0, 168, 232, 0.2);
+            color: #00a8e8;
+            border: 1px solid #00a8e8;
+        }
+        
+        .rating-hold {
+            background: rgba(255, 204, 0, 0.2);
+            color: #ffcc00;
+            border: 1px solid #ffcc00;
+        }
+        
+        .rating-short {
+            background: rgba(255, 149, 0, 0.2);
+            color: #ff9500;
+            border: 1px solid #ff9500;
+        }
+        
+        .rating-strong-short {
+            background: rgba(255, 59, 48, 0.2);
+            color: #ff3b30;
+            border: 1px solid #ff3b30;
+        }
+        
+        .moat-status {
+            font-size: 11px;
+            padding: 2px 6px;
+            border-radius: 3px;
+        }
+        
+        .moat-dead {
+            color: #ff3b30;
+        }
+        
+        .moat-shrinking {
+            color: #ffcc00;
+        }
+        
+        .moat-survives {
+            color: #34c759;
+        }
+        
+        .paywall {
+            background: linear-gradient(135deg, rgba(255, 59, 48, 0.1) 0%, rgba(255, 149, 0, 0.1) 100%);
+            border: 2px solid #ff9500;
+            border-radius: 8px;
+            padding: 30px;
+            text-align: center;
+            margin: 30px 0;
+        }
+        
+        .paywall h2 {
+            margin-bottom: 15px;
+            font-size: 24px;
+        }
+        
+        .paywall p {
+            color: #8b949e;
+            margin-bottom: 20px;
+            font-size: 15px;
+        }
+        
+        .features {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-top: 30px;
+        }
+        
+        .feature {
+            background: #131921;
+            border: 1px solid #1e2a35;
+            padding: 20px;
+            border-radius: 8px;
+        }
+        
+        .feature h3 {
+            font-size: 16px;
+            margin-bottom: 10px;
+            color: #ff9500;
+        }
+        
+        footer {
+            text-align: center;
+            padding: 40px 20px;
+            color: #4d5761;
+            font-size: 13px;
+        }
+        
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 24px;
+            }
+            
+            .filters {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            
+            table {
+                font-size: 12px;
+            }
+            
+            th, td {
+                padding: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="header-content">
+                <div>
+                    <h1>FAIDA Stock Screener</h1>
+                    <div class="subtitle">AI Disruption Risk Ratings for Public Fintech Stocks</div>
+                </div>
+                <a href="https://buy.stripe.com/28EeVc9xzfzw05XbZL4ow01" class="cta-button">
+                    Get Premium Alerts - $99/mo
+                </a>
+            </div>
+            
+            <div class="stats-bar" id="stats-bar">
+                <!-- Populated by JS -->
+            </div>
+        </header>
+        
+        <div class="filters">
+            <div class="filter-group">
+                <label>Rating:</label>
+                <select id="filter-rating">
+                    <option value="all">All Ratings</option>
+                    <option value="STRONG BUY">Strong Buy</option>
+                    <option value="BUY">Buy</option>
+                    <option value="HOLD">Hold</option>
+                    <option value="SHORT">Short</option>
+                    <option value="STRONG SHORT">Strong Short</option>
+                </select>
+            </div>
+            
+            <div class="filter-group">
+                <label>Category:</label>
+                <select id="filter-category">
+                    <option value="all">All Categories</option>
+                </select>
+            </div>
+            
+            <div class="filter-group">
+                <label>Moat Status:</label>
+                <select id="filter-moat">
+                    <option value="all">All Moats</option>
+                    <option value="SURVIVES">Survives</option>
+                    <option value="SHRINKING">Shrinking</option>
+                    <option value="DEAD">Dead</option>
+                </select>
+            </div>
+            
+            <div class="filter-group">
+                <label>Search:</label>
+                <input type="text" id="search" placeholder="Company or ticker...">
+            </div>
+        </div>
+        
+        <div class="table-container">
+            <table id="stocks-table">
+                <thead>
+                    <tr>
+                        <th class="sortable" data-sort="ticker">Ticker</th>
+                        <th class="sortable" data-sort="name">Company</th>
+                        <th class="sortable" data-sort="category">Category</th>
+                        <th class="sortable" data-sort="risk_score">Risk Score</th>
+                        <th class="sortable" data-sort="rating">Rating</th>
+                        <th class="sortable" data-sort="moat_type">Moat Type</th>
+                        <th class="sortable" data-sort="ai_replicability">AI Replicability</th>
+                    </tr>
+                </thead>
+                <tbody id="stocks-tbody">
+                    <!-- Populated by JS -->
+                </tbody>
+            </table>
+        </div>
+        
+        <div class="paywall">
+            <h2>🔒 Unlock Premium Features</h2>
+            <p>Get real-time alerts, detailed company reports, and AI disruption analysis</p>
+            
+            <div class="features">
+                <div class="feature">
+                    <h3>📧 Weekly Email Alerts</h3>
+                    <p>Get notified when risk scores change significantly</p>
+                </div>
+                <div class="feature">
+                    <h3>📊 Detailed Reports</h3>
+                    <p>Full breakdown of all 250 fintech companies (public + private)</p>
+                </div>
+                <div class="feature">
+                    <h3>🎯 Portfolio Tracking</h3>
+                    <p>Monitor your holdings and get AI disruption warnings</p>
+                </div>
+                <div class="feature">
+                    <h3>📈 Historical Data</h3>
+                    <p>Track score changes over time and identify trends</p>
+                </div>
+            </div>
+            
+            <br><br>
+            <a href="https://buy.stripe.com/28EeVc9xzfzw05XbZL4ow01" class="cta-button" style="font-size: 16px; padding: 15px 40px;">
+                Start Free Trial - 14 Days
+            </a>
+        </div>
+        
+        <footer>
+            <p>FAIDA Stock Screener - Based on the 2026 Moat Inversion Framework</p>
+            <p style="margin-top: 10px;">Not investment advice. Do your own research.</p>
+        </footer>
+    </div>
+
+    <script>
+        let allStocks = [];
+        let currentSort = { column: 'risk_score', direction: 'desc' };
+        
+        // Load stock data
+        async function loadStocks() {
+            try {
+                const response = await fetch('public_stocks_screener.json');
+                allStocks = await response.json();
+                
+                // Populate category filter
+                const categories = [...new Set(allStocks.map(s => s.category))].sort();
+                const categoryFilter = document.getElementById('filter-category');
+                categories.forEach(cat => {
+                    const option = document.createElement('option');
+                    option.value = cat;
+                    option.textContent = cat;
+                    categoryFilter.appendChild(option);
+                });
+                
+                renderStats();
+                renderTable(allStocks);
+                setupEventListeners();
+            } catch (error) {
+                console.error('Error loading stocks:', error);
+            }
+        }
+        
+        function renderStats() {
+            const statsBar = document.getElementById('stats-bar');
+            
+            const totalStocks = allStocks.length;
+            const avgRisk = (allStocks.reduce((sum, s) => sum + s.risk_score, 0) / totalStocks).toFixed(1);
+            const strongShorts = allStocks.filter(s => s.rating === 'STRONG SHORT' || s.rating === 'SHORT').length;
+            const strongBuys = allStocks.filter(s => s.rating === 'STRONG BUY' || s.rating === 'BUY').length;
+            
+            statsBar.innerHTML = `
+                <div class="stat">
+                    <div class="stat-label">Total Stocks</div>
+                    <div class="stat-value">${totalStocks}</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-label">Avg Risk Score</div>
+                    <div class="stat-value">${avgRisk}</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-label">Buy Ratings</div>
+                    <div class="stat-value" style="color: #34c759">${strongBuys}</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-label">Short Candidates</div>
+                    <div class="stat-value" style="color: #ff3b30">${strongShorts}</div>
+                </div>
+            `;
+        }
+        
+        function renderTable(stocks) {
+            const tbody = document.getElementById('stocks-tbody');
+            tbody.innerHTML = '';
+            
+            stocks.forEach(stock => {
+                const row = document.createElement('tr');
+                
+                const ratingClass = `rating-${stock.rating.toLowerCase().replace(' ', '-')}`;
+                const moatClass = `moat-${stock.moat_status.toLowerCase()}`;
+                const moatEmoji = stock.moat_status === 'SURVIVES' ? '✅' : (stock.moat_status === 'SHRINKING' ? '⚠️' : '❌');
+                
+                row.innerHTML = `
+                    <td class="ticker">${stock.ticker}</td>
+                    <td class="company-name">${stock.name}</td>
+                    <td>${stock.category}</td>
+                    <td class="risk-score">${stock.risk_score}</td>
+                    <td><span class="rating ${ratingClass}">${stock.rating}</span></td>
+                    <td><span class="moat-status ${moatClass}">${moatEmoji} ${stock.moat_type}</span></td>
+                    <td>${stock.ai_replicability}/100</td>
+                `;
+                
+                tbody.appendChild(row);
+            });
+        }
+        
+        function filterStocks() {
+            const ratingFilter = document.getElementById('filter-rating').value;
+            const categoryFilter = document.getElementById('filter-category').value;
+            const moatFilter = document.getElementById('filter-moat').value;
+            const searchTerm = document.getElementById('search').value.toLowerCase();
+            
+            let filtered = allStocks.filter(stock => {
+                const matchesRating = ratingFilter === 'all' || stock.rating === ratingFilter;
+                const matchesCategory = categoryFilter === 'all' || stock.category === categoryFilter;
+                const matchesMoat = moatFilter === 'all' || stock.moat_status === moatFilter;
+                const matchesSearch = searchTerm === '' || 
+                    stock.name.toLowerCase().includes(searchTerm) || 
+                    stock.ticker.toLowerCase().includes(searchTerm);
+                
+                return matchesRating && matchesCategory && matchesMoat && matchesSearch;
+            });
+            
+            // Apply current sort
+            filtered = sortStocks(filtered, currentSort.column, currentSort.direction);
+            renderTable(filtered);
+        }
+        
+        function sortStocks(stocks, column, direction) {
+            return stocks.sort((a, b) => {
+                let aVal = a[column];
+                let bVal = b[column];
+                
+                if (typeof aVal === 'string') {
+                    aVal = aVal.toLowerCase();
+                    bVal = bVal.toLowerCase();
+                }
+                
+                if (direction === 'asc') {
+                    return aVal > bVal ? 1 : -1;
+                } else {
+                    return aVal < bVal ? 1 : -1;
+                }
+            });
+        }
+        
+        function setupEventListeners() {
+            // Filter listeners
+            document.getElementById('filter-rating').addEventListener('change', filterStocks);
+            document.getElementById('filter-category').addEventListener('change', filterStocks);
+            document.getElementById('filter-moat').addEventListener('change', filterStocks);
+            document.getElementById('search').addEventListener('input', filterStocks);
+            
+            // Sort listeners
+            document.querySelectorAll('th.sortable').forEach(th => {
+                th.addEventListener('click', () => {
+                    const column = th.dataset.sort;
+                    
+                    if (currentSort.column === column) {
+                        currentSort.direction = currentSort.direction === 'asc' ? 'desc' : 'asc';
+                    } else {
+                        currentSort.column = column;
+                        currentSort.direction = 'desc';
+                    }
+                    
+                    // Update UI
+                    document.querySelectorAll('th.sortable').forEach(t => {
+                        t.classList.remove('sorted-asc', 'sorted-desc');
+                    });
+                    th.classList.add(currentSort.direction === 'asc' ? 'sorted-asc' : 'sorted-desc');
+                    
+                    filterStocks();
+                });
+            });
+        }
+        
+        // Load on page ready
+        loadStocks();
+    </script>
+</body>
+</html>
